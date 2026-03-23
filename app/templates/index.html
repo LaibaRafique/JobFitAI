@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JobFit AI Resume Parser</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <h2>JobFit AI Resume Parser</h2>
+
+      <form class="form" method="POST" enctype="multipart/form-data">
+      <span class="form-title">Upload your resume</span>
+      <p class="form-paragraph">File should be a PDF</p>
+
+      <div class="form-group job-role-group">
+      <label for="job-role" class="form-label">Job Role to Match:</label>
+      <select name="job_role" id="job-role" class="form-dropdown" required>
+        <option value="" disabled selected>Select a role</option>
+        <option value="AI Engineer">AI Engineer</option>
+        <option value="Full Stack Developer">Full Stack Developer</option>
+        <option value="Deep Learning Scientist">Deep Learning Scientist</option>
+        </select>
+      </div>
+
+  <label for="file-input" class="drop-container">
+    <span class="drop-title">Drop your resume here</span>
+    or
+    <input
+      type="file"
+      name="resume"
+      accept=".pdf"
+      required
+      id="file-input"
+    />
+  </label>
+
+        <button type="submit">Analyze Resume</button>
+      </form>
+
+      {% if result %}
+      <div class="result-card">
+        <h3>📄 Extracted Resume Details</h3>
+        <p><strong>👤 Name:</strong> {{ result.Name }}</p>
+        <p><strong>📧 Email:</strong> {{ result.Email }}</p>
+        <p><strong>📞 Phone:</strong> {{ result.Phone }}</p>
+        <p>
+          <strong>🔗 LinkedIn:</strong>
+          <a href="{{ result.LinkedIn }}" target="_blank"
+            >{{ result.LinkedIn }}</a
+          >
+        </p>
+        <p>
+          <strong>💻 GitHub:</strong>
+          <a href="{{ result.GitHub }}" target="_blank">{{ result.GitHub }}</a>
+        </p>
+        <p>
+          <strong>🌐 Website:</strong>
+          <a href="{{ result.Website }}" target="_blank"
+            >{{ result.Website }}</a
+          >
+        </p>
+
+        <p>
+          <strong>🛠️ Skills:</strong>
+          {% if result.Skills %} {{ result.Skills | join(', ') }} {% else %} Not
+          detected. {% endif %}
+        </p>
+
+        <p><strong>🎓 Education:</strong></p>
+        {% if result.Education %}
+        <ul>
+          {% for edu in result.Education %}
+          <li>
+            {% if edu.degree %}<strong>Degree:</strong> {{ edu.degree }}<br />{%
+            endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p>Not found.</p>
+        {% endif %}
+
+        <p><strong>🏢 Experience:</strong></p>
+        {% if result.Experience %}
+        <ul>
+          {% for exp in result.Experience %}
+          <li><strong>Position:</strong> {{ exp.position }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p>Not found.</p>
+        {% endif %}
+
+        <p>
+          <strong>💼 Job Role Match:</strong> {{ result['Job Title Match'] }}
+        </p>
+
+        <p>
+          <strong>✅ Matched Skills:</strong>
+          {% if result['Matched Skills'] %} {{ result['Matched Skills'] |
+          join(', ') }} {% else %} None {% endif %}
+        </p>
+
+        <p>
+          <strong>📊 Scoring Breakdown:</strong><br />
+          Skill Score: {{ result['Skill Score (%)'] }}%<br />
+          Education Score: {{ result['Education Score (%)'] }}%<br />
+          Experience Score: {{ result['Experience Score (%)'] }}%
+        </p>
+
+        <p>
+          <p>
+          <strong>🏆 Overall Fit Score:</strong>
+          {% if result.get('Overall Fit Score (%)') is not none %}
+          {{ result['Overall Fit Score (%)'] }}%
+          {% else %}
+          Not Available
+          {% endif %}
+          </p>
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    <script>
+      const dropContainer = document.querySelector(".drop-container");
+      const fileInput = document.getElementById("file-input");
+
+      dropContainer.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropContainer.classList.add("dragover");
+      });
+
+      dropContainer.addEventListener("dragleave", () => {
+        dropContainer.classList.remove("dragover");
+      });
+
+      dropContainer.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropContainer.classList.remove("dragover");
+        if (e.dataTransfer.files.length) {
+          fileInput.files = e.dataTransfer.files;
+        }
+      });
+    </script>
+  </body>
+</html>
