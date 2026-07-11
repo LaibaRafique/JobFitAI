@@ -69,7 +69,7 @@ The application currently evaluates resumes for:
 ## 📂 Project Structure
 
 ```
-JOBFITAI/
+JOB-FIT-AI/
 │
 ├── app/
 │   ├── templates/
