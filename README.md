@@ -100,7 +100,7 @@ JOBFITAI/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/LaibaRafique/JobFitAI.git
+git clone https://github.com/LaibaRafique/job-fit-ai.git
 ```
 
 ### 2. Navigate to the project folder
